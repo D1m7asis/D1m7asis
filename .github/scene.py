@@ -7,9 +7,7 @@ from zoneinfo import ZoneInfo
 
 ROOT = Path(__file__).resolve().parents[1]
 ZONE = ZoneInfo("Europe/Kaliningrad")
-SCENE = re.compile(
-    r'(?<=assets/)(?:dawn|day|dusk|night)(?=(?:-light)?(?:-still)?\.svg")'
-)
+SCENE = re.compile(r'(?<=assets/)(?:dawn|day|dusk|night)(?=(?:-light|-still)?\.svg")')
 
 
 def phase(hour):
@@ -27,8 +25,8 @@ def update(now, root=ROOT):
     body = path.read_bytes().decode("utf-8")
     target = phase(now.astimezone(ZONE).hour)
     result, count = SCENE.subn(target, body)
-    if count != 4:
-        raise ValueError(f"Expected four banner variants, found {count}")
+    if count != 3:
+        raise ValueError(f"Expected three banner variants, found {count}")
     for file in re.findall(r'"\./(assets/[^"]+)"', result):
         if not (root / file).is_file():
             raise FileNotFoundError(file)
